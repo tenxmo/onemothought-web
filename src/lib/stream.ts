@@ -1,6 +1,8 @@
 // The stream: one statement a day, in the order they were made.
 // Pure functions only (no Astro imports) so `node --test` can run them.
 
+import { mediaFor, type Media, type RawMedia, type When } from './media.ts';
+
 export const STREAM_THRESHOLD = 7;
 export const MAX_THEMES = 3;
 
@@ -12,7 +14,7 @@ export type Standing = 'week' | 'month';
 export interface RawStatement {
   id: string;
   body?: string;
-  data: { themes?: string[]; standsFor?: Standing[] };
+  data: { themes?: string[]; standsFor?: Standing[]; when?: When; media?: RawMedia[] };
 }
 
 export interface Statement {
@@ -20,6 +22,8 @@ export interface Statement {
   text: string;
   themes: string[];
   standsFor: Standing[];
+  when?: When; // part of the day it was said; never a clock time
+  media: Media[];
 }
 
 /** Today's date in the site's home timezone, as YYYY-MM-DD. */
@@ -46,8 +50,9 @@ export function published(raw: RawStatement[], day: string = today()): Statement
     for (const theme of themes) {
       if (!THEME.test(theme)) throw new Error(`stream: ${date} theme "${theme}" is not a lowercase slug`);
     }
+    const media = mediaFor(date, entry.data.media);
     if (date > day) continue;
-    out.push({ date, text, themes, standsFor: entry.data.standsFor ?? [] });
+    out.push({ date, text, themes, standsFor: entry.data.standsFor ?? [], when: entry.data.when, media });
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }

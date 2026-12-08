@@ -1,5 +1,6 @@
 ---
 import type { Statement } from '../../lib/stream';
+import MediaList from './Media.astro';
 
 interface Props {
   statement: Statement;
@@ -12,7 +13,9 @@ const { statement, label, large = false } = Astro.props;
   <a href={`/stream/${statement.date}`} class="font-mono text-xs text-brand-mint hover:text-white">
     {label ?? statement.date}
   </a>
+  {statement.when && <span class="font-mono text-xs text-gray-500"> · {statement.when}</span>}
   <p class:list={['mt-2 whitespace-pre-line leading-relaxed', large ? 'text-2xl text-white' : 'text-gray-300']}>{statement.text}</p>
+  <MediaList media={statement.media} />
   {statement.themes.length > 0 && (
     <div class="mt-2 font-mono text-xs text-gray-500">
       {statement.themes.map((theme) => (

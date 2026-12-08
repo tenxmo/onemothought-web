@@ -2,6 +2,9 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StatementCard from '../../components/stream/Statement.astro';
+import MediaList from '../../components/stream/Media.astro';
+import { previewImage } from '../../lib/media';
+import { assertMediaMatches } from '../../lib/stream-files';
 import {
   groupBy, monthOf, neighbours, published, standing, themes as themesOf,
   type Group, type Statement,
@@ -14,7 +17,9 @@ type View =
 
 // With no statements out, no page is generated at all: /stream does not exist until it has something to say.
 export async function getStaticPaths() {
-  const all = published(await getCollection('stream'));
+  const entries = await getCollection('stream');
+  assertMediaMatches(published(entries, '9999-12-31'));
+  const all = published(entries);
   if (all.length === 0) return [];
   const themeGroups = themesOf(all);
   const views: [string | undefined, View][] = [
@@ -57,12 +62,13 @@ const title =
 const description = day ? clip(day.text) : 'One statement a day, in the order they were made.';
 ---
 
-<BaseLayout title={title} description={description} type={day ? 'article' : 'website'}>
+<BaseLayout title={title} description={description} type={day ? 'article' : 'website'} image={day ? previewImage(day.media) : undefined}>
   {day ? (
     <article class="max-w-2xl">
       <a href="/stream" class="font-mono text-sm text-gray-500 hover:text-brand-mint mb-8 inline-block">&lt;- Return to stream</a>
-      <p class="font-mono text-sm text-brand-mint">{day.date}</p>
+      <p class="font-mono text-sm text-brand-mint">{day.date}{day.when && <span class="text-gray-500"> · {day.when}</span>}</p>
       <p class="mt-4 text-2xl text-white leading-relaxed whitespace-pre-line">{day.text}</p>
+      <MediaList media={day.media} />
       {day.themes.length > 0 && (
         <div class="mt-4 font-mono text-xs text-gray-500">
           {day.themes.map((theme) => (

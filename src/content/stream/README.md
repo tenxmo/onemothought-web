@@ -12,6 +12,11 @@ standsFor: [week]           # this statement stands for its week and/or month
 ---
 ```
 
+A statement can also carry the sound, image or video of its moment (`when:`
+and `media:`); see `docs/stream-and-work.md`. Media files are made with
+`scripts/stream-media.mjs`, which removes their metadata and checks room sound
+for speech.
+
 Rules the build enforces (`src/lib/stream.ts`):
 
 - A file dated after today is held back until its day.

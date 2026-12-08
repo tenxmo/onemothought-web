@@ -1,6 +1,6 @@
 # STATE: onemothought-web
 
-Last updated: 2026-12-08T00:02:00-05:00 (minimo/code/e93a2d9e)
+Last updated: 2026-12-08T00:09:00-05:00 (minimo/code/e93a2d9e)
 
 This repository is public. Nothing private goes in this file.
 
@@ -10,6 +10,8 @@ This repository is public. Nothing private goes in this file.
 ## Done
 - 2026-12-08: `/stream` (days, weeks, months, themes, one page per day) and `/work` (cards from a content collection, optional write-up pages) built on branch `stream`. Both stay invisible in production until they have content: with no statements the build makes no `/stream` routes; `/work` appears only when it holds more than the homepage shows. Homepage output is unchanged (built HTML compared before and after). 14 unit tests; rules in [docs/stream-and-work.md](docs/stream-and-work.md).
 
+- 2026-12-08: **media on statements** (branch `stream`): a statement can carry audio (his voice, or the room), an image, or a short silent video, plus the part of day it was said. `scripts/stream-media.mjs` prepares a file (cut, re-encode, all metadata removed, room sound refused if the local transcriber hears words) into a staging folder outside the repository; `npm run check:media` and the build enforce the rules. Checked with synthetic media only: a tagged recording, a photo with EXIF and a clip with talking were each refused. 30 unit tests.
+
 ## In progress
 - Stream and work pages, awaiting content and review (branch: `stream`)
 - `/consulting` route, blocked on its outstanding copy; see `NOTES.md` on that branch (branch: `consulting`)
@@ -17,6 +19,8 @@ This repository is public. Nothing private goes in this file.
 ## Next steps
 - [ ] Review the stream and work pages on the `stream` branch preview
 - [ ] Approve the first statements; add them to `src/content/stream/`
+- [ ] First real statement with media: record or photograph the moment, run `scripts/stream-media.mjs`, look and listen, then copy in
+- [ ] Run `npm run check:media` in CI (needs ffmpeg on the runner)
 - [ ] Choose the first work entries and their proof lines
 - [ ] Merge `stream` to `main` (deploys to production)
 - [ ] A daily rebuild so a future-dated statement appears on its day (Vercel deploy hook on a schedule)
@@ -25,6 +29,8 @@ This repository is public. Nothing private goes in this file.
 ## Open questions
 - Days view order: oldest first (the journey) or newest first (a feed)? Built oldest first with the latest on top.
 - Header line on `/stream` and `/work` is placeholder wording.
+- Audio labels ("said aloud", "the room") are placeholder wording.
+- Link previews assume a 1200x630 image; a day's own image may not be that shape.
 
 ## Decisions
 - Rules and their reasons: [docs/stream-and-work.md](docs/stream-and-work.md)

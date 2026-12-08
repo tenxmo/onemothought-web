@@ -22,6 +22,14 @@ const streamCollection = defineCollection({
   schema: z.object({
     themes: z.array(z.string()).default([]),
     standsFor: z.array(z.enum(['week', 'month'])).default([]),
+    when: z.enum(['morning', 'afternoon', 'evening', 'night']).optional(),
+    media: z.array(z.object({
+      kind: z.enum(['image', 'audio', 'video']),
+      src: z.string(),
+      role: z.enum(['voice', 'room']).optional(),
+      alt: z.string().optional(),
+      caption: z.string().optional(),
+    })).default([]),
   }),
 });
 

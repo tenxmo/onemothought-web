@@ -82,3 +82,12 @@ test('neighbours walk the journey and stop at its ends', () => {
   assert.equal(neighbours(s, '2026-01-09').next, undefined);
   assert.deepEqual(neighbours(s, '2026-02-02'), {});
 });
+
+test('media is validated even on a held-back day, and carried on a published one', () => {
+  const bad = raw('2027-01-01', 'x', { media: [{ kind: 'audio', src: 'room.m4a' }] });
+  assert.throws(() => published([bad], '2026-01-05'), /needs a role/);
+  const good = raw('2026-01-01', 'x', { when: 'night', media: [{ kind: 'audio', src: 'room.m4a', role: 'room' }] });
+  const [s] = published([good], '2026-01-05');
+  assert.equal(s.when, 'night');
+  assert.equal(s.media[0].url, '/media/stream/2026-01-01/room.m4a');
+});

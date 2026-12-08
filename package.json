@@ -10,8 +10,9 @@
     "build": "astro build --force",
     "preview": "astro preview",
     "astro": "astro",
-    "build:fixtures": "STREAM_FIXTURES=1 astro build --force",
-    "test": "node --test src/lib/"
+    "build:fixtures": "STREAM_FIXTURES=1 astro build --force && mkdir -p dist/media && cp -R tests/fixtures/media/stream dist/media/",
+    "test": "node --test src/lib/ scripts/",
+    "check:media": "node scripts/check-stream-media.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.7",
