@@ -7,12 +7,14 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build --force",
+    "build": "node scripts/check-public-text.mjs && astro build --force",
     "preview": "astro preview",
     "astro": "astro",
     "build:fixtures": "STREAM_FIXTURES=1 astro build --force && mkdir -p dist/media && cp -R tests/fixtures/media/stream dist/media/",
     "test": "node --test src/lib/ scripts/",
-    "check:media": "node scripts/check-stream-media.mjs"
+    "check:media": "node scripts/check-stream-media.mjs",
+    "check:public": "node scripts/check-public-text.mjs",
+    "stream:import": "node scripts/stream-import.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.7",

@@ -1,6 +1,6 @@
 # STATE: onemothought-web
 
-Last updated: 2026-12-08T02:14:00-05:00 (minimo/code/e93a2d9e)
+Last updated: 2026-12-08T11:19:00-05:00 (minimo/code/e93a2d9e)
 
 This repository is public. Nothing private goes in this file.
 
@@ -14,15 +14,18 @@ This repository is public. Nothing private goes in this file.
 
 - 2026-12-08: **who wrote it, and verse** (branch `stream`): logs and work entries require `by: me | claude | unclear` and show it (`unclear` shows nothing); the three existing entries are `unclear` because the record does not settle who wrote them. `/verse` renders verses of `me:` and `claude:` lines, with the stream's gates (no routes when empty, homepage link from 3). Homepage output still unchanged. 37 unit tests.
 
+- 2026-12-08: **public-text gate and approval import** (branch `stream`): `npm run build` now fails if any public file holds an email, phone, IP, private hostname, home path, street address, or a term from the owner's private list (kept outside the repo, never printed). `npm run stream:import -- <note>` turns ticked lines of a review note into stream files, refusing the whole batch on any leak or clash. Dry run with all 23 seed quotes ticked: all pass. 49 unit tests.
+
 ## In progress
 - Stream, verse and work pages, awaiting content and review (branch: `stream`)
 - `/consulting` route, blocked on its outstanding copy; see `NOTES.md` on that branch (branch: `consulting`)
 
 ## Next steps
 - [ ] Review the stream and work pages on the `stream` branch preview
-- [ ] Approve the first statements; add them to `src/content/stream/`
+- [ ] Approve the first statements (tick them in the review note), then `npm run stream:import -- <note>`
 - [ ] First real statement with media: record or photograph the moment, run `scripts/stream-media.mjs`, look and listen, then copy in
-- [ ] Run `npm run check:media` in CI (needs ffmpeg on the runner)
+- [ ] Run `npm test` and `npm run check:media` in CI (needs ffmpeg on the runner)
+- [ ] Add family names and other private words to the private terms file before the first push of real content
 - [ ] Set `by:` on the three existing entries (the first log post, the two homepage cards), currently `unclear`
 - [ ] Approve a first verse; add it to `src/content/verse/`
 - [ ] Choose the first work entries and their proof lines

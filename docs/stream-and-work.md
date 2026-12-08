@@ -80,6 +80,36 @@ images 600 KB, video 8 MB (`scripts/lib/media-check.mjs`).
 `STREAM_STAGING`), so nothing is published by preparing it. Publishing is the
 copy into `public/media/stream/<date>/` and the push.
 
+## What never goes public
+
+**Every public file passes a text check before the site builds.**
+`scripts/check-public-text.mjs` runs first in `npm run build` (so Vercel runs
+it too) over `src/content`, `src/pages` and `src/components`. It fails on an
+email address, phone number, IP address, tailnet or local hostname, home path,
+or street address.
+
+**The owner's private terms live outside the repository.** Names, machines,
+employers and places go in `~/.config/onemothought/private-terms.txt` (or
+`PUBLIC_TERMS_FILE`), one per line, matched as whole words in any case. A list
+of private words in a public repository would itself be the leak. The checks
+report a hit as "private term" and never print the word, so a log cannot leak
+it either. Where the file is absent (CI, Vercel) only the generic patterns
+run, so the local check is the one that matters before a push.
+
+**A file may carry a kind of hit on purpose only by name.** The privacy page
+gives a contact address, so `src/pages/privacy.astro` may contain an email
+address (`ALLOWED_KINDS` in the script). Nothing else is exempt.
+
+## From approval to the stream
+
+**Approval happens in the private review note; the import only carries it
+out.** `npm run stream:import -- <note.md>` turns each ticked line into
+`src/content/stream/<date>.md`. The recorded clock time becomes a part of the
+day and the source pointer stays in the note. Any leak in any ticked line, two
+ticks on one day, or a day that already holds a different statement stops the
+whole import with nothing written (`--replace` for the last). `--dry-run`
+shows the plan. Writing the files is not publishing; pushing is.
+
 ## Who wrote it
 
 **Every log and work entry says who wrote it: `by: me`, `by: claude` or
