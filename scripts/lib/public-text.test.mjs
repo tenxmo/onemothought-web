@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { findLeaks, loadTerms } from './public-text.mjs';
+import { findLeaks, loadExemptions, loadTerms } from './public-text.mjs';
 
 const kinds = (text, terms) => findLeaks(text, terms).map((h) => h.what);
 
@@ -43,4 +43,12 @@ test('the terms file is optional and skips comments and blanks', () => {
   const file = join(dir, 'terms.txt');
   writeFileSync(file, '# hosts\nhostbox\n\n  Acme Corp  \n');
   assert.deepEqual(loadTerms(file), ['hostbox', 'Acme Corp']);
+});
+
+test('a term @ file line exempts that term in that file only, and is not itself a term', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pt-'));
+  const file = join(dir, 'terms.txt');
+  writeFileSync(file, 'hostbox\nhostbox @ src/pages/privacy.astro\n');
+  assert.deepEqual(loadTerms(file), ['hostbox']);
+  assert.deepEqual(loadExemptions(file), { 'src/pages/privacy.astro': ['hostbox'] });
 });

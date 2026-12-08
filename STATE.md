@@ -1,6 +1,6 @@
 # STATE: onemothought-web
 
-Last updated: 2026-12-08T11:19:00-05:00 (minimo/code/e93a2d9e)
+Last updated: 2026-12-08T11:21:00-05:00 (minimo/code/e93a2d9e)
 
 This repository is public. Nothing private goes in this file.
 
@@ -16,6 +16,8 @@ This repository is public. Nothing private goes in this file.
 
 - 2026-12-08: **public-text gate and approval import** (branch `stream`): `npm run build` now fails if any public file holds an email, phone, IP, private hostname, home path, street address, or a term from the owner's private list (kept outside the repo, never printed). `npm run stream:import -- <note>` turns ticked lines of a review note into stream files, refusing the whole batch on any leak or clash. Dry run with all 23 seed quotes ticked: all pass. 49 unit tests.
 
+- 2026-12-08: **verse candidates from a conversation** (branch `stream`): `npm run verse:candidates -- <transcript.jsonl> --out <note>` writes his typed lines and Claude's prose, in order, as a ready-to-cut verse; pasted text, tool output and hook text never get the `me:` label; leaking lines are dropped whole. Refuses real transcripts under an agent (checked on this session). The gate also found the privacy page names a machine (the OAuth client's name), already live; allowed for that one file by a private exemption until the client is renamed. 57 unit tests.
+
 ## In progress
 - Stream, verse and work pages, awaiting content and review (branch: `stream`)
 - `/consulting` route, blocked on its outstanding copy; see `NOTES.md` on that branch (branch: `consulting`)
@@ -27,7 +29,8 @@ This repository is public. Nothing private goes in this file.
 - [ ] Run `npm test` and `npm run check:media` in CI (needs ffmpeg on the runner)
 - [ ] Add family names and other private words to the private terms file before the first push of real content
 - [ ] Set `by:` on the three existing entries (the first log post, the two homepage cards), currently `unclear`
-- [ ] Approve a first verse; add it to `src/content/verse/`
+- [ ] A first verse: run `npm run verse:candidates` on a conversation (outside Claude Code), cut it, add it to `src/content/verse/`
+- [ ] Decide whether to rename the Google OAuth client named on `/privacy` (it names a machine); then drop the exemption
 - [ ] Choose the first work entries and their proof lines
 - [ ] Merge `stream` to `main` (deploys to production)
 - [ ] A daily rebuild so a future-dated statement appears on its day (Vercel deploy hook on a schedule)

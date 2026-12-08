@@ -96,9 +96,11 @@ report a hit as "private term" and never print the word, so a log cannot leak
 it either. Where the file is absent (CI, Vercel) only the generic patterns
 run, so the local check is the one that matters before a push.
 
-**A file may carry a kind of hit on purpose only by name.** The privacy page
-gives a contact address, so `src/pages/privacy.astro` may contain an email
-address (`ALLOWED_KINDS` in the script). Nothing else is exempt.
+**A file may carry a hit on purpose only by name.** The privacy page gives a
+contact address, so `src/pages/privacy.astro` may contain an email address
+(`ALLOWED_KINDS` in the script). A private term is allowed in one file by a
+`term @ path` line in the private terms file, so the exemption is as private
+as the term. Nothing else is exempt.
 
 ## From approval to the stream
 
@@ -109,6 +111,27 @@ day and the source pointer stays in the note. Any leak in any ticked line, two
 ticks on one day, or a day that already holds a different statement stops the
 whole import with nothing written (`--replace` for the last). `--dry-run`
 shows the plan. Writing the files is not publishing; pushing is.
+
+## From a conversation to verse
+
+**Candidates come from the transcript, cutting comes from him.**
+`npm run verse:candidates -- <transcript.jsonl> --out <vault note>` writes
+every line he typed and every sentence Claude wrote, in order, labelled `me:`
+or `claude:`, already in verse format. He deletes lines until a verse is left
+and copies it to `src/content/verse/`.
+
+**"me" means typed by him.** Hook output, system reminders, command echoes,
+background-task notices, tool results, subagent text and anything pasted in
+are not his and never get the label. Claude's thinking, tool calls, code,
+tables and footers are left out of Claude's lines.
+
+**It refuses to run on a real transcript under an agent,** as convarc refuses
+to emit `by: me` under one: only he attributes his own words. The output must
+be outside this repository, since it holds a whole conversation.
+
+**Leaks are checked on whole lines before sentence splitting.** A split at
+the dot in "example.com" would hide an address from a per-sentence check, so
+a line that leaks is dropped whole, including its harmless sentences.
 
 ## Who wrote it
 
@@ -156,6 +179,7 @@ project's own records (tests, dates, counts), never estimates.
 ```sh
 npm test                 # unit tests: src/lib and the media checker
 npm run check:media      # every file under public/media/stream
+npm run check:public     # public text: patterns and private terms
 npm run build            # production build
 npm run build:fixtures   # same build against synthetic statements in tests/fixtures/stream
 ```

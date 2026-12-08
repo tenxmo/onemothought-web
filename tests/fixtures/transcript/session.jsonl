@@ -1,0 +1,13 @@
+{"type": "user", "message": {"role": "user", "content": "<system-reminder>Hook context nobody typed.</system-reminder>A synthetic opening line. And a second sentence!"}, "timestamp": "2026-02-01T15:00:00Z"}
+{"type": "attachment"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "thinking", "thinking": "private reasoning"}, {"type": "text", "text": "A synthetic **reply**. It has two sentences.\n\n| table | row |\n|---|---|\n```\ncode block\n```\n- A bullet with a [link](https://example.com).\n\n\u2014 cc \u00b7 host \u00b7 repo \u00b7 abc \u00b7 2026-02-01 10:00 EST"}]}}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "name": "Bash", "input": {}}]}}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "content": "tool output nobody typed"}]}}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "A follow-up from the same voice, merged into one stanza."}]}}
+{"type": "assistant", "isSidechain": true, "message": {"role": "assistant", "content": [{"type": "text", "text": "A subagent's words, not the conversation's."}]}}
+{"type": "user", "isMeta": true, "message": {"role": "user", "content": "Meta text nobody typed."}}
+{"type": "user", "message": {"role": "user", "content": "[SYSTEM NOTIFICATION - NOT USER INPUT] A background task finished."}}
+{"type": "user", "message": {"role": "user", "content": "<command-name>/model</command-name><local-command-stdout>Set model</local-command-stdout>"}}
+{"type": "user", "message": {"role": "user", "content": "Look at this: <pasted_content id=\"x\">Pasted words he did not write.</pasted_content> That is what I mean."}}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Write to someone@example.com about it. A clean closing line."}]}}
+not json at all

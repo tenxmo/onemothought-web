@@ -2,6 +2,9 @@
 // owner's own terms (names, hosts, employers) live OUTSIDE this public
 // repository, one per line, in ~/.config/onemothought/private-terms.txt
 // (or PUBLIC_TERMS_FILE). Lines starting with # are comments.
+//
+// `term @ path` allows that one term in that one file and nowhere else, for
+// text that is public on purpose. The exemption is as private as the term.
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -19,11 +22,27 @@ export const PATTERNS = [
 
 export const DEFAULT_TERMS_FILE = join(homedir(), '.config', 'onemothought', 'private-terms.txt');
 
-/** The owner's private terms, or [] when the file is absent (as on CI and Vercel). */
-export function loadTerms(file = process.env.PUBLIC_TERMS_FILE ?? DEFAULT_TERMS_FILE) {
+function readTermLines(file) {
   let text;
   try { text = readFileSync(file, 'utf8'); } catch (err) { if (err.code === 'ENOENT') return []; throw err; }
   return text.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+}
+
+/** The owner's private terms, or [] when the file is absent (as on CI and Vercel). */
+export function loadTerms(file = process.env.PUBLIC_TERMS_FILE ?? DEFAULT_TERMS_FILE) {
+  return readTermLines(file).filter((l) => !l.includes(' @ '));
+}
+
+/** `term @ path` exemptions, as a map from path to the terms allowed there. */
+export function loadExemptions(file = process.env.PUBLIC_TERMS_FILE ?? DEFAULT_TERMS_FILE) {
+  const out = {};
+  for (const line of readTermLines(file)) {
+    const at = line.indexOf(' @ ');
+    if (at < 0) continue;
+    const path = line.slice(at + 3).trim();
+    (out[path] ??= []).push(line.slice(0, at).trim());
+  }
+  return out;
 }
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

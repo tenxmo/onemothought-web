@@ -14,7 +14,8 @@
     "test": "node --test src/lib/ scripts/",
     "check:media": "node scripts/check-stream-media.mjs",
     "check:public": "node scripts/check-public-text.mjs",
-    "stream:import": "node scripts/stream-import.mjs"
+    "stream:import": "node scripts/stream-import.mjs",
+    "verse:candidates": "node scripts/verse-candidates.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.7",
