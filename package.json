@@ -7,9 +7,11 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build --force",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "build:fixtures": "STREAM_FIXTURES=1 astro build --force",
+    "test": "node --test src/lib/"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.7",

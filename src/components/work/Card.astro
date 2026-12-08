@@ -1,0 +1,24 @@
+---
+import NoBreak from '../NoBreak.astro';
+
+interface Props {
+  title: string;
+  date: string;
+  summary: string;
+  tech: string[];
+  href?: string;
+}
+const { title, date, summary, tech, href } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+<Tag href={href} class:list={['border border-brand-slate p-6 hover:border-gray-700 transition-colors group', href && 'block']}>
+  <div class="flex justify-between items-baseline mb-2">
+    <h3 class="text-lg text-white group-hover:text-brand-mint transition-colors"><NoBreak text={title} /></h3>
+    <span class="font-mono text-xs text-brand-mint">{date}</span>
+  </div>
+  <p class="text-sm text-gray-400 mb-4">
+    <NoBreak text={summary} />
+  </p>
+  {tech.length > 0 && <div class="font-mono text-xs text-gray-500">Tech: <NoBreak text={tech.join(', ')} /></div>}
+  <slot />
+</Tag>

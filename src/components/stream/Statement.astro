@@ -1,0 +1,23 @@
+---
+import type { Statement } from '../../lib/stream';
+
+interface Props {
+  statement: Statement;
+  label?: string; // shown instead of the date (a week or month key)
+  large?: boolean;
+}
+const { statement, label, large = false } = Astro.props;
+---
+<article class="border-l-2 border-brand-slate pl-5 hover:border-brand-mint transition-colors">
+  <a href={`/stream/${statement.date}`} class="font-mono text-xs text-brand-mint hover:text-white">
+    {label ?? statement.date}
+  </a>
+  <p class:list={['mt-2 whitespace-pre-line leading-relaxed', large ? 'text-2xl text-white' : 'text-gray-300']}>{statement.text}</p>
+  {statement.themes.length > 0 && (
+    <div class="mt-2 font-mono text-xs text-gray-500">
+      {statement.themes.map((theme) => (
+        <a href={`/stream/themes/${theme}`} class="mr-3 text-gray-500 hover:text-brand-mint">#{theme}</a>
+      ))}
+    </div>
+  )}
+</article>

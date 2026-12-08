@@ -1,0 +1,134 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatementCard from '../../components/stream/Statement.astro';
+import {
+  groupBy, monthOf, neighbours, published, standing, themes as themesOf,
+  type Group, type Statement,
+} from '../../lib/stream';
+
+type View =
+  | { kind: 'days' | 'weeks' | 'months' | 'themes' }
+  | { kind: 'theme'; theme: string }
+  | { kind: 'day'; date: string };
+
+// With no statements out, no page is generated at all: /stream does not exist until it has something to say.
+export async function getStaticPaths() {
+  const all = published(await getCollection('stream'));
+  if (all.length === 0) return [];
+  const themeGroups = themesOf(all);
+  const views: [string | undefined, View][] = [
+    [undefined, { kind: 'days' }],
+    ['weeks', { kind: 'weeks' }],
+    ['months', { kind: 'months' }],
+    ...(themeGroups.length ? [['themes', { kind: 'themes' }] as [string, View]] : []),
+    ...themeGroups.map(({ key }) => [`themes/${key}`, { kind: 'theme', theme: key }] as [string, View]),
+    ...all.map(({ date }) => [date, { kind: 'day', date }] as [string, View]),
+  ];
+  return views.map(([path, view]) => ({ params: { path }, props: { view, all } }));
+}
+
+interface Props { view: View; all: Statement[] }
+const { view, all } = Astro.props;
+
+const latest = all[all.length - 1];
+const themeGroups = themesOf(all);
+const zoom = [
+  { href: '/stream', label: 'Days', on: view.kind === 'days' },
+  { href: '/stream/weeks', label: 'Weeks', on: view.kind === 'weeks' },
+  { href: '/stream/months', label: 'Months', on: view.kind === 'months' },
+  ...(themeGroups.length ? [{ href: '/stream/themes', label: 'Themes', on: view.kind === 'themes' || view.kind === 'theme' }] : []),
+];
+
+let groups: Group[] = [];
+if (view.kind === 'days') groups = groupBy(all, monthOf);
+if (view.kind === 'weeks') groups = standing(all, 'week');
+if (view.kind === 'months') groups = standing(all, 'month');
+if (view.kind === 'theme') groups = themeGroups.filter((g) => g.key === view.theme);
+
+const day = view.kind === 'day' ? all.find((s) => s.date === view.date)! : undefined;
+const around = day ? neighbours(all, day.date) : {};
+
+const clip = (text: string) => (text.length > 200 ? `${text.slice(0, 197).trimEnd()}…` : text);
+const title =
+  view.kind === 'day' ? `${view.date} | Stream | Maurice Moore`
+  : view.kind === 'theme' ? `#${view.theme} | Stream | Maurice Moore`
+  : 'Stream | Maurice Moore';
+const description = day ? clip(day.text) : 'One statement a day, in the order they were made.';
+---
+
+<BaseLayout title={title} description={description} type={day ? 'article' : 'website'}>
+  {day ? (
+    <article class="max-w-2xl">
+      <a href="/stream" class="font-mono text-sm text-gray-500 hover:text-brand-mint mb-8 inline-block">&lt;- Return to stream</a>
+      <p class="font-mono text-sm text-brand-mint">{day.date}</p>
+      <p class="mt-4 text-2xl text-white leading-relaxed whitespace-pre-line">{day.text}</p>
+      {day.themes.length > 0 && (
+        <div class="mt-4 font-mono text-xs text-gray-500">
+          {day.themes.map((theme) => (
+            <a href={`/stream/themes/${theme}`} class="mr-3 text-gray-500 hover:text-brand-mint">#{theme}</a>
+          ))}
+        </div>
+      )}
+      <nav class="mt-12 flex justify-between font-mono text-sm text-gray-500 border-t border-gray-800 pt-6">
+        <span>{around.prev && <a href={`/stream/${around.prev.date}`} class="text-gray-500 hover:text-brand-mint">&lt;- {around.prev.date}</a>}</span>
+        <span>{around.next && <a href={`/stream/${around.next.date}`} class="text-gray-500 hover:text-brand-mint">{around.next.date} -&gt;</a>}</span>
+      </nav>
+    </article>
+  ) : (
+    <header class="mb-12 border-b border-gray-800 pb-6">
+      <h1 class="text-3xl text-white font-bold tracking-tight mb-2">Stream</h1>
+      <p class="font-mono text-gray-500 text-sm">One statement a day, in the order they were made.</p>
+      <nav class="mt-6 font-mono text-sm flex flex-wrap gap-x-5 gap-y-2">
+        {zoom.map((z) => (
+          <a href={z.href} aria-current={z.on ? 'page' : undefined}
+            class={z.on ? 'text-brand-mint' : 'text-gray-500 hover:text-brand-mint'}>{z.label}</a>
+        ))}
+      </nav>
+    </header>
+  )}
+
+  {view.kind === 'days' && (
+    <section class="max-w-2xl mb-14">
+      <StatementCard statement={latest} large />
+    </section>
+  )}
+
+  {view.kind === 'themes' && (
+    <ul class="max-w-2xl space-y-3 font-mono text-sm">
+      {themeGroups.map((g) => (
+        <li class="flex items-baseline justify-between border-b border-brand-slate pb-3">
+          <a href={`/stream/themes/${g.key}`}>#{g.key}</a>
+          <span class="text-gray-500">{g.statements.length}</span>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {(view.kind === 'days' || view.kind === 'theme') && groups.map((g) => (
+    <section class="max-w-2xl mb-12">
+      <h2 class="font-mono text-sm text-gray-500 mb-6 border-b border-gray-800 pb-2">
+        {view.kind === 'theme' ? `#${g.key}` : g.key}
+      </h2>
+      <div class="space-y-8">
+        {g.statements.map((s) => <StatementCard statement={s} />)}
+      </div>
+    </section>
+  ))}
+
+  {(view.kind === 'weeks' || view.kind === 'months') && (
+    <div class="max-w-2xl space-y-8">
+      {groups.map((g) => <StatementCard statement={g.statements[0]} label={g.key} />)}
+    </div>
+  )}
+
+  {!day && (
+    <div class="mt-12">
+      {view.kind === 'theme'
+        ? <a href="/stream/themes" class="font-mono text-sm text-gray-500 hover:text-brand-mint">&lt;- Return to themes</a>
+        : view.kind === 'days'
+          ? <a href="/" class="font-mono text-sm text-gray-500 hover:text-brand-mint">&lt;- Return to root</a>
+          : <a href="/stream" class="font-mono text-sm text-gray-500 hover:text-brand-mint">&lt;- Return to stream</a>}
+    </div>
+  )}
+</BaseLayout>

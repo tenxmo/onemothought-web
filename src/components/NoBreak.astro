@@ -1,0 +1,6 @@
+---
+// Hyphenated compounds ("pre-LLM", "Server-authoritative") never break across lines.
+interface Props { text: string }
+const parts = Astro.props.text.split(/(\S*-\S*)/);
+---
+{parts.map((part, i) => (i % 2 ? <span class="whitespace-nowrap">{part}</span> : part))}

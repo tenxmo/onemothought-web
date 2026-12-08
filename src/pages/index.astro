@@ -1,5 +1,9 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import WorkCard from '../components/work/Card.astro';
+import { isLive, published } from '../lib/stream';
+import { featured, hasMore } from '../lib/work';
 
 const navLinks = [
   { href: '/logs', label: 'System Logs', accent: true },
@@ -13,6 +17,15 @@ const credentials = [
   'Independent consulting — One Mo Solutions',
   'Based in Atlanta',
 ];
+
+// The stream joins the nav only once it can carry a reader (src/lib/stream.ts).
+if (isLive(published(await getCollection('stream')))) {
+  navLinks.splice(1, 0, { href: '/stream', label: 'Stream' });
+}
+
+const work = await getCollection('work');
+const deployments = featured(work);
+const moreWork = hasMore(work);
 ---
 
 <BaseLayout>
@@ -55,29 +68,15 @@ const credentials = [
     <h2 class="font-mono text-lg mb-6 border-b border-gray-800 pb-2 text-white">Active Deployments</h2>
     
     <div class="space-y-4">
-      {/* Project 1 */}
-      <div class="border border-brand-slate p-6 hover:border-gray-700 transition-colors group">
-        <div class="flex justify-between items-baseline mb-2">
-          <h3 class="text-lg text-white group-hover:text-brand-mint transition-colors">Epistemic Router</h3>
-          <span class="font-mono text-xs text-brand-mint">2026-08</span>
-        </div>
-        <p class="text-sm text-gray-400 mb-4">
-          A deterministic <span class="whitespace-nowrap">pre-LLM</span> memory ingestion pipeline for autonomous agents. Built to optimize context windows and manage knowledge graphs.
-        </p>
-        <div class="font-mono text-xs text-gray-500">Tech: Python, asyncio, <span class="whitespace-nowrap">Cross-encoder</span> Models, LLM Orchestration</div>
-      </div>
-
-      {/* Project 2 */}
-      <div class="border border-brand-slate p-6 hover:border-gray-700 transition-colors group">
-        <div class="flex justify-between items-baseline mb-2">
-          <h3 class="text-lg text-white group-hover:text-brand-mint transition-colors"><span class="whitespace-nowrap">Real-Time</span> Multiplayer Engine</h3>
-          <span class="font-mono text-xs text-brand-mint">2026-03</span>
-        </div>
-        <p class="text-sm text-gray-400 mb-4">
-          <span class="whitespace-nowrap">Server-authoritative</span> game engine built to handle concurrent state resolution for a custom card game.
-        </p>
-        <div class="font-mono text-xs text-gray-500">Tech: Go, Flutter Web, WebSockets</div>
-      </div>
+      {deployments.map((entry) => (
+        <WorkCard title={entry.data.title} date={entry.data.date} summary={entry.data.summary} tech={entry.data.tech} />
+      ))}
     </div>
+
+    {moreWork && (
+      <div class="mt-6">
+        <a href="/work" class="font-mono text-sm text-gray-500 hover:text-brand-mint">All work -&gt;</a>
+      </div>
+    )}
   </section>
 </BaseLayout>

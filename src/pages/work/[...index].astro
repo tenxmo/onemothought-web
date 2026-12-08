@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WorkCard from '../../components/work/Card.astro';
+import { hasMore, hasWriteUp, shown } from '../../lib/work';
+
+// /work exists only when it holds more than the homepage already shows.
+export async function getStaticPaths() {
+  const all = await getCollection('work');
+  return hasMore(all) ? [{ params: { index: undefined } }] : [];
+}
+
+const work = shown(await getCollection('work'));
+---
+
+<BaseLayout
+  title="Work | Maurice Moore"
+  description="Systems Maurice Moore has designed, built, and run."
+>
+  <header class="mb-12 border-b border-gray-800 pb-6">
+    <h1 class="text-3xl text-white font-bold tracking-tight mb-2">Work</h1>
+    <p class="font-mono text-gray-500 text-sm">Systems designed, built, and run.</p>
+  </header>
+
+  <div class="space-y-4 max-w-2xl">
+    {work.map((entry) => (
+      <WorkCard
+        title={entry.data.title}
+        date={entry.data.date}
+        summary={entry.data.summary}
+        tech={entry.data.tech}
+        href={hasWriteUp(entry) ? `/work/${entry.id}` : undefined}
+      >
+        {entry.data.proof.length > 0 && (
+          <ul class="mt-4 font-mono text-xs text-gray-400 space-y-1">
+            {entry.data.proof.map((line) => <li><span class="text-brand-mint">+</span> {line}</li>)}
+          </ul>
+        )}
+        {entry.data.quote && (
+          <p class="mt-4 border-l-2 border-brand-slate pl-4 text-sm text-gray-300">
+            {entry.data.quote.text}
+            <span class="block mt-1 font-mono text-xs text-gray-500">{entry.data.quote.date}</span>
+          </p>
+        )}
+      </WorkCard>
+    ))}
+  </div>
+
+  <div class="mt-12">
+    <a href="/" class="font-mono text-sm text-gray-500 hover:text-brand-mint">&lt;- Return to root</a>
+  </div>
+</BaseLayout>
