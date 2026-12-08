@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import WorkCard from '../../components/work/Card.astro';
 import { hasMore, hasWriteUp, shown } from '../../lib/work';
+import { byLabel } from '../../lib/provenance';
 
 // /work exists only when it holds more than the homepage already shows.
 export async function getStaticPaths() {
@@ -36,10 +37,11 @@ const work = shown(await getCollection('work'));
             {entry.data.proof.map((line) => <li><span class="text-brand-mint">+</span> {line}</li>)}
           </ul>
         )}
+        {byLabel(entry.data.by) && <div class="mt-3 font-mono text-xs text-gray-500">{byLabel(entry.data.by)}</div>}
         {entry.data.quote && (
           <p class="mt-4 border-l-2 border-brand-slate pl-4 text-sm text-gray-300">
             {entry.data.quote.text}
-            <span class="block mt-1 font-mono text-xs text-gray-500">{entry.data.quote.date}</span>
+            <span class="block mt-1 font-mono text-xs text-gray-500">by: me · {entry.data.quote.date}</span>
           </p>
         )}
       </WorkCard>

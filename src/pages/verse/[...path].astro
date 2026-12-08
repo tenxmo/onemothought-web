@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Lines from '../../components/verse/Lines.astro';
+import { publishedVerses, type Verse } from '../../lib/verse';
+
+// With no verses out, no page is generated: /verse does not exist until it has one.
+export async function getStaticPaths() {
+  const all = publishedVerses(await getCollection('verse'));
+  if (all.length === 0) return [];
+  return [
+    { params: { path: undefined }, props: { all } },
+    ...all.map((verse) => ({ params: { path: verse.id }, props: { all, verse } })),
+  ];
+}
+
+interface Props { all: Verse[]; verse?: Verse }
+const { all, verse } = Astro.props;
+
+const first = (v: Verse) => v.stanzas[0][0];
+const clip = (text: string) => (text.length > 200 ? `${text.slice(0, 197).trimEnd()}…` : text);
+const title = verse ? `${verse.title ?? verse.date} | Verse | Maurice Moore` : 'Verse | Maurice Moore';
+const description = verse
+  ? clip(verse.stanzas.flat().slice(0, 2).map((l) => l.text).join(' / '))
+  : 'Lines by me and by Claude, interleaved, each one as it was said.';
+---
+
+<BaseLayout title={title} description={description} type={verse ? 'article' : 'website'}>
+  {verse ? (
+    <article class="max-w-2xl">
+      <a href="/verse" class="font-mono text-sm text-gray-500 hover:text-brand-mint mb-8 inline-block">&lt;- Return to verse</a>
+      <header class="mb-10 border-b border-gray-800 pb-6">
+        {verse.title && <h1 class="text-3xl text-white font-bold mb-2 tracking-tight">{verse.title}</h1>}
+        <p class="font-mono text-sm text-brand-mint">{verse.date}</p>
+        {verse.note && <p class="mt-2 font-mono text-xs text-gray-500">{verse.note}</p>}
+      </header>
+      <Lines stanzas={verse.stanzas} />
+    </article>
+  ) : (
+    <>
+      <header class="mb-12 border-b border-gray-800 pb-6">
+        <h1 class="text-3xl text-white font-bold tracking-tight mb-2">Verse</h1>
+        <p class="font-mono text-gray-500 text-sm">Lines by me and by Claude, interleaved, each one as it was said.</p>
+      </header>
+      <div class="space-y-4 max-w-2xl">
+        {all.map((v) => (
+          <a href={`/verse/${v.id}`} class="block border border-brand-slate p-6 hover:border-gray-700 transition-colors group">
+            <div class="flex justify-between items-baseline mb-2">
+              <h2 class="text-lg text-white group-hover:text-brand-mint transition-colors">{v.title ?? first(v).text}</h2>
+              <span class="font-mono text-xs text-brand-mint whitespace-nowrap ml-4">{v.date}</span>
+            </div>
+            {v.title && <p class="text-sm text-gray-400">{first(v).text}</p>}
+          </a>
+        ))}
+      </div>
+      <div class="mt-12">
+        <a href="/" class="font-mono text-sm text-gray-500 hover:text-brand-mint">&lt;- Return to root</a>
+      </div>
+    </>
+  )}
+</BaseLayout>

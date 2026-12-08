@@ -1,6 +1,6 @@
-# The stream and the work pages
+# The stream, verse and work pages
 
-Durable rules for `/stream` and `/work`, with the reason for each. Fold these
+Durable rules for `/stream`, `/verse` and `/work`, with the reason for each. Fold these
 into `AGENTS.md` once the `consulting` branch (which rewrites that file) merges.
 
 ## The stream
@@ -79,6 +79,34 @@ images 600 KB, video 8 MB (`scripts/lib/media-check.mjs`).
 **The tool stages outside the repository** (`~/stream-staging`, or
 `STREAM_STAGING`), so nothing is published by preparing it. Publishing is the
 copy into `public/media/stream/<date>/` and the push.
+
+## Who wrote it
+
+**Every log and work entry says who wrote it: `by: me`, `by: claude` or
+`by: unclear`.** The field is required, so an unlabelled piece does not build.
+The label is shown on `/logs` and `/work`. Text written by Claude in the first
+person is still `by: claude`.
+
+**`unclear` shows no label and makes no claim.** When the record cannot settle
+who wrote something, it is not credited to him. The three entries that predate
+the field are `unclear` for that reason; change one only on his word.
+
+**The stream is `by: me` throughout,** which is why it takes only quotes. A
+quote on a work card is labelled `by: me` with its date.
+
+## Verse
+
+**A verse interleaves lines by him and by Claude, each line saying whose it
+is.** `src/content/verse/<name>.md`: a date, an optional title, and a body of
+`me: …` and `claude: …` lines with blank lines between stanzas.
+
+**Every line has a voice, and every line is a quote.** A line that does not
+start with `me: ` or `claude: ` fails the build, and a verse needs both voices.
+Lines are not reworded; the form works only if each label can be checked.
+
+**Same gates as the stream.** No `/verse` routes until there is a verse; the
+homepage links to it from `VERSE_THRESHOLD` (3); a future-dated verse is held
+back but, being in a public repository, is readable from the push.
 
 ## Work
 

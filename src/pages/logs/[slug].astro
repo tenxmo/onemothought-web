@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { byLabel } from '../../lib/provenance';
 
 export async function getStaticPaths() {
   const logEntries = await getCollection('logs', ({ data }) => {
@@ -31,6 +32,7 @@ const { Content } = await render(entry);
         {entry.data.date.toISOString().split('T')[0]} 
         {entry.data.tags && <span class="text-gray-500 ml-2">// [{entry.data.tags.join(', ')}]</span>}
       </div>
+      {byLabel(entry.data.by) && <div class="mt-2 font-mono text-xs text-gray-500">{byLabel(entry.data.by)}</div>}
     </header>
     
     <div class="prose prose-invert max-w-none prose-p:text-gray-300 prose-headings:text-white prose-a:text-brand-mint hover:prose-a:text-white prose-code:text-brand-mint prose-code:bg-brand-slate prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:before:content-none prose-code:after:content-none">

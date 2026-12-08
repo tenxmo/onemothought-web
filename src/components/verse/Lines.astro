@@ -1,0 +1,19 @@
+---
+import type { Line } from '../../lib/verse';
+
+// Each line carries its voice. His lines are set brighter; the label says the rest.
+interface Props { stanzas: Line[][] }
+const { stanzas } = Astro.props;
+---
+<div class="space-y-8">
+  {stanzas.map((stanza) => (
+    <div class="space-y-3">
+      {stanza.map((line) => (
+        <p class="grid grid-cols-[4.5rem_1fr] gap-x-3 leading-relaxed">
+          <span class:list={['font-mono text-xs pt-1.5', line.by === 'me' ? 'text-brand-mint' : 'text-gray-500']}>{line.by}</span>
+          <span class={line.by === 'me' ? 'text-white text-lg' : 'text-gray-400 text-lg'}>{line.text}</span>
+        </p>
+      ))}
+    </div>
+  ))}
+</div>

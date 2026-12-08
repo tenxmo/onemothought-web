@@ -84,7 +84,7 @@ const description = day ? clip(day.text) : 'One statement a day, in the order th
   ) : (
     <header class="mb-12 border-b border-gray-800 pb-6">
       <h1 class="text-3xl text-white font-bold tracking-tight mb-2">Stream</h1>
-      <p class="font-mono text-gray-500 text-sm">One statement a day, in the order they were made.</p>
+      <p class="font-mono text-gray-500 text-sm">One statement a day, in the order they were made. <span class="text-brand-mint">by: me</span></p>
       <nav class="mt-6 font-mono text-sm flex flex-wrap gap-x-5 gap-y-2">
         {zoom.map((z) => (
           <a href={z.href} aria-current={z.on ? 'page' : undefined}
