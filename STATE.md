@@ -1,6 +1,6 @@
 # STATE: onemothought-web
 
-Last updated: 2026-12-08T00:09:00-05:00 (minimo/code/e93a2d9e)
+Last updated: 2026-12-08T00:13:00-05:00 (minimo/code/e93a2d9e)
 
 This repository is public. Nothing private goes in this file.
 
@@ -25,6 +25,8 @@ This repository is public. Nothing private goes in this file.
 - [ ] Merge `stream` to `main` (deploys to production)
 - [ ] A daily rebuild so a future-dated statement appears on its day (Vercel deploy hook on a schedule)
 - [ ] Fold docs/stream-and-work.md into `AGENTS.md` after `consulting` merges
+
+- [ ] Rules for media drawn from recordings (delay, no place, no speech, no other people): drafted, awaiting the owner's decision (omt packet `GREV0Z`); until then media is prepared by hand only
 
 ## Open questions
 - Days view order: oldest first (the journey) or newest first (a feed)? Built oldest first with the latest on top.
