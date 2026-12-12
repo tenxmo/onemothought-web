@@ -1,6 +1,6 @@
 # STATE: onemothought-web
 
-Last updated: 2026-12-11T23:05:00-05:00 (minimo/code/e93a2d9e)
+Last updated: 2026-12-11T23:16:00-05:00 (minimo/code/e93a2d9e)
 
 This repository is public. Nothing private goes in this file.
 
@@ -43,6 +43,8 @@ This repository is public. Nothing private goes in this file.
 - Header lines on `/stream`, `/verse` and `/work` are placeholder wording.
 - Audio labels ("said aloud", "the room") are placeholder wording.
 - Link previews assume a 1200x630 image; a day's own image may not be that shape.
+
+- Tuning the selection (owner's question, omq `01M9M75X7G3MC4W2RW70X1YDYT`, 2026-12-11): proposed axes time scale, voice mix (me to claude), disclosure (principle to mechanism); loss = his approve/drop decisions on candidates; needs a few dozen decisions before a fit means anything. Audience signals would need a change to the privacy page's no-analytics promise: his call.
 
 ## Decisions
 - Rules and their reasons: [docs/stream-and-work.md](docs/stream-and-work.md)
