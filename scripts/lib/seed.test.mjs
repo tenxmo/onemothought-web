@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { approved, parseSeed, partOfDay, toStreamFile } from './seed.mjs';
@@ -66,6 +66,19 @@ test('a leak anywhere stops the whole import, and a private term is not echoed',
   assert.match(res.stderr, /line 11 \(2026-01-07\): private term/);
   assert.doesNotMatch(res.stderr, /synthetic night/i);
   assert.deepEqual(readdirSync(dir).filter((f) => f.endsWith('.md')), []);
+});
+
+test('a private term inside a safe phrase does not stop the import; alone it does', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'si-'));
+  const terms = join(dir, 'terms.txt');
+  writeFileSync(terms, 'synthetic\nsafe: synthetic morning\nsafe: synthetic night\n');
+  let res = run([fixture], { STREAM_DIR: dir, PUBLIC_TERMS_FILE: terms });
+  assert.equal(res.status, 0, res.stderr);
+  writeFileSync(terms, 'synthetic\nsafe: synthetic morning\n');
+  rmSync(dir + '/2026-01-07.md');
+  res = run([fixture], { STREAM_DIR: dir, PUBLIC_TERMS_FILE: terms });
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /line 11 \(2026-01-07\): private term/);
 });
 
 test('dry run writes nothing', () => {

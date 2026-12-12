@@ -12,8 +12,8 @@
 // Writing a file is not publishing. Pushing is: this repository is public.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { findLeaks, loadTerms } from './lib/public-text.mjs';
+import { join, relative, resolve } from 'node:path';
+import { findLeaks, loadSafePhrases, loadTerms, safePhrasesFor } from './lib/public-text.mjs';
 import { approved, parseSeed, toStreamFile } from './lib/seed.mjs';
 
 const args = process.argv.slice(2);
@@ -38,14 +38,15 @@ try {
 }
 
 const terms = loadTerms();
+const safe = loadSafePhrases();
 const problems = [];
 const plan = [];
 for (const item of items) {
   const where = `line ${item.line} (${item.date})`;
   for (const t of item.themes) if (!THEME.test(t)) problems.push(`${where}: theme "${t}" is not a lowercase slug`);
   if (item.themes.length > 3) problems.push(`${where}: more than 3 themes`);
-  for (const hit of findLeaks(item.text, terms)) problems.push(`${where}: ${hit.what}${hit.match ? ` "${hit.match}"` : ''}`);
   const file = join(dir, `${item.date}.md`);
+  for (const hit of findLeaks(item.text, terms, safePhrasesFor(safe, relative(repo, file)))) problems.push(`${where}: ${hit.what}${hit.match ? ` "${hit.match}"` : ''}`);
   const body = toStreamFile(item);
   const current = existsSync(file) ? readFileSync(file, 'utf8') : undefined;
   if (current === body) plan.push({ item, file, action: 'unchanged' });
