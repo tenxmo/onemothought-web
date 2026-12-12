@@ -1,6 +1,6 @@
 # STATE: onemothought-web
 
-Last updated: 2026-12-08T11:21:00-05:00 (minimo/code/e93a2d9e)
+Last updated: 2026-12-11T23:05:00-05:00 (minimo/code/e93a2d9e)
 
 This repository is public. Nothing private goes in this file.
 
@@ -36,7 +36,7 @@ This repository is public. Nothing private goes in this file.
 - [ ] A daily rebuild so a future-dated statement appears on its day (Vercel deploy hook on a schedule)
 - [ ] Fold docs/stream-and-work.md into `AGENTS.md` after `consulting` merges
 
-- [ ] Rules for media drawn from recordings (delay, no place, no speech, no other people): drafted, awaiting the owner's decision (omt packet `GREV0Z`); until then media is prepared by hand only
+- [ ] Samples before any publishing rules: the owner answered packet `GREV0Z` on 2026-12-08: "build capabilities that enable a diverse set of flows, need to see samples of what would be produced before agreeing to publish". Next: produce private samples of each flow (stream day with media, weekly view, a verse) for review; no publishing rules adopted
 
 ## Open questions
 - Days view order: oldest first (the journey) or newest first (a feed)? Built oldest first with the latest on top.
